@@ -2,7 +2,7 @@ import * as vscode from "vscode";
 import {
   codingQualityBar,
   estimateCost,
-  fmtCost,
+  fmtCostOrUnknown,
   fmtPrice,
   selectCodingModel,
   selectWritingModel,
@@ -53,12 +53,14 @@ export async function showRecommendation(
 
   const inTok = subtask.estimatedInputTokens ?? 0;
   const outTok = subtask.estimatedOutputTokens ?? 0;
-  const cost = inTok || outTok ? estimateCost(selected, inTok, outTok) : null;
+  // undefined: no token estimate, so no cost line. null: a price is missing,
+  // so the line says "price unknown" rather than $0.00 (SCO-920).
+  const cost = inTok || outTok ? estimateCost(selected, inTok, outTok) : undefined;
 
   const items: (vscode.QuickPickItem & { model: NormalisedModel })[] = [
     {
       label: `$(check) ${selected.name}`,
-      description: cost !== null ? `est. ${fmtCost(cost)}` : undefined,
+      description: cost !== undefined ? `est. ${fmtCostOrUnknown(cost)}` : undefined,
       detail: describeModel(selected),
       model: selected,
     },

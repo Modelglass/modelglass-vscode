@@ -14,6 +14,8 @@ import {
   type Task,
   type Tier,
   codingQualityBar,
+  estimateCost,
+  fmtCostOrUnknown,
   headlinePrice,
   normalise,
   selectCodingModel,
@@ -316,5 +318,29 @@ describe("normalise headline price (SCO-646)", () => {
 
   test("headlinePrice is null when only a discounted tier has the unit", () => {
     assert.equal(headlinePrice([priced("batch-input", 15, "per_1m_tokens_input", { processing: "batch" })], "per_1m_tokens_input"), null);
+  });
+});
+
+describe("estimateCost with a missing price (SCO-920)", () => {
+  const priced = makeModel({ name: "Priced", inputPricePerM: 2, outputPricePerM: 10 });
+  const noInput = makeModel({ name: "No input", inputPricePerM: null, outputPricePerM: 10 });
+  const noOutput = makeModel({ name: "No output", inputPricePerM: 2, outputPricePerM: null });
+
+  test("both prices present: dollar estimate", () => {
+    assert.equal(estimateCost(priced, 1_000_000, 100_000), 2 + 1);
+  });
+  test("missing input price with input tokens: unknown, not $0", () => {
+    assert.equal(estimateCost(noInput, 1000, 0), null);
+  });
+  test("missing output price with output tokens: unknown, not input-only", () => {
+    assert.equal(estimateCost(noOutput, 1000, 500), null);
+  });
+  test("missing price on a side with 0 tokens doesn't matter", () => {
+    assert.equal(estimateCost(noOutput, 1_000_000, 0), 2);
+    assert.equal(estimateCost(noInput, 0, 1_000_000), 10);
+  });
+  test("fmtCostOrUnknown never prints $0.00 for unknown", () => {
+    assert.equal(fmtCostOrUnknown(null), "price unknown");
+    assert.equal(fmtCostOrUnknown(0.5), "$0.500");
   });
 });
