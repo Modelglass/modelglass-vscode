@@ -380,11 +380,24 @@ export function mostExpensiveInPool(models: NormalisedModel[]): NormalisedModel 
 // Cost helpers
 // ---------------------------------------------------------------------------
 
-export function estimateCost(m: NormalisedModel, inTok: number, outTok: number): number {
+/**
+ * Estimated USD cost of a call, or `null` when a price it needs is missing
+ * (SCO-920, vendored from router-examples). A missing input price with input
+ * tokens > 0, or a missing output price with output tokens > 0, makes the
+ * estimate unknown: it is never shown as $0.00.
+ */
+export function estimateCost(m: NormalisedModel, inTok: number, outTok: number): number | null {
+  if (inTok > 0 && m.inputPricePerM == null) return null;
+  if (outTok > 0 && m.outputPricePerM == null) return null;
   return (
     ((m.inputPricePerM ?? 0) * inTok) / 1_000_000 +
     ((m.outputPricePerM ?? 0) * outTok) / 1_000_000
   );
+}
+
+/** fmtCost, but an unknown cost (null) reads "price unknown", never $0.00. */
+export function fmtCostOrUnknown(usd: number | null): string {
+  return usd === null ? "price unknown" : fmtCost(usd);
 }
 
 export function fmtCost(usd: number): string {
