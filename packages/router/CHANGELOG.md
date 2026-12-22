@@ -2,6 +2,14 @@
 
 ## Unreleased
 
+**New code generation and terminal tasks move to Vals AI's new board versions.**
+Vals AI archived Vibe Code Bench v1.1 and Terminal-Bench 4.0 in December 2026.
+Run Task, Modelglass Chat and Route Task now rank new code generation on Vibe
+Code Bench v1.1.1 (same tasks, stricter grading) and terminal / CLI work on
+Terminal-Bench 4.1 (same tasks, updated verifiers), the same switch as
+Modelglass's route_task. The tie-band rule is unchanged. A model with only a
+v1.1 or 4.0 score is no longer ranked for these two categories.
+
 **New code generation and terminal tasks rank on live boards, in tie bands.**
 Run Task, Modelglass Chat and Route Task now rank new code generation on Vals
 AI's Vibe Code Bench and terminal / CLI work on Vals AI's Terminal-Bench 4.0

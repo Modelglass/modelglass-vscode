@@ -601,18 +601,20 @@ function rankInBands(
 }
 
 // --- 3.2 New code generation (spec -> code, greenfield) -------------------
-// ADR-0027: Vals AI's Vibe Code Bench (OpenHands rows), in tie bands.
-// Replaces Aider Polyglot / LiveCodeBench, which stopped adding models.
+// ADR-0027: Vals AI's Vibe Code Bench v1.1.1 (OpenHands rows), in tie bands.
+// Replaces Aider Polyglot / LiveCodeBench, which stopped adding models, and
+// since 2026-12 (SCO-897) Vibe Code Bench v1.1, which Vals AI archived.
 export function rankNewCodeGeneration(models: RoutableModel[], minScore?: number): CategoryRanking {
-  return rankInBands("new-code-generation", models, "vibe-code-bench", "openhands", "Vibe Code Bench", "OpenHands", minScore);
+  return rankInBands("new-code-generation", models, "vibe-code-bench-1-1-1", "openhands", "Vibe Code Bench v1.1.1", "OpenHands", minScore);
 }
 
 // --- 3.3 Terminal / CLI / DevOps -------------------------------------------
-// ADR-0027: Vals AI's Terminal-Bench 4.0 (Mini-SWE-agent rows), in tie
-// bands. Replaces Terminal-Bench 2.1 (Terminus 2), which was archived. A
-// model with only another harness's TB 4.0 row is excluded with a reason.
+// ADR-0027: Vals AI's Terminal-Bench 4.1 (Mini-SWE-agent rows), in tie
+// bands. Replaces Terminal-Bench 2.1 (Terminus 2) and, since 2026-12
+// (SCO-897), Terminal-Bench 4.0, both archived. A model with only another
+// harness's TB 4.1 row is excluded with a reason.
 export function rankTerminalCli(models: RoutableModel[], minScore?: number): CategoryRanking {
-  return rankInBands("terminal-cli", models, "terminal-bench-4-0", "mini-swe-agent", "Terminal-Bench 4.0", "Mini-SWE-agent", minScore);
+  return rankInBands("terminal-cli", models, "terminal-bench-4-1", "mini-swe-agent", "Terminal-Bench 4.1", "Mini-SWE-agent", minScore);
 }
 
 // --- 3.4 Library/dependency-aware feature work -----------------------------

@@ -368,9 +368,9 @@ describe("rankBugFix minScore", () => {
 
 describe("rankTerminalCli minScore", () => {
   test("an explicit minScore still filters before banding, and an off-harness score stays excluded for its own reason", () => {
-    const weak = makeModel({ name: "Weak", benchmarks: [bench("terminal-bench-4-0", 0.3, { harness: "mini-swe-agent", stderr: 0.02 })] });
-    const offHarness = makeModel({ name: "OffHarness", benchmarks: [bench("terminal-bench-4-0", 0.9, { harness: "terminus-2" })] });
-    const strong = makeModel({ name: "Strong", benchmarks: [bench("terminal-bench-4-0", 0.6, { harness: "mini-swe-agent", stderr: 0.02 })] });
+    const weak = makeModel({ name: "Weak", benchmarks: [bench("terminal-bench-4-1", 0.3, { harness: "mini-swe-agent", stderr: 0.02 })] });
+    const offHarness = makeModel({ name: "OffHarness", benchmarks: [bench("terminal-bench-4-1", 0.9, { harness: "terminus-2" })] });
+    const strong = makeModel({ name: "Strong", benchmarks: [bench("terminal-bench-4-1", 0.6, { harness: "mini-swe-agent", stderr: 0.02 })] });
 
     const { ranked, excluded } = rankTerminalCli([weak, offHarness, strong], 0.5);
 
@@ -386,18 +386,18 @@ describe("rankTerminalCli minScore", () => {
 // route_task tests (modelglass #1027)
 // ---------------------------------------------------------------------------
 
-describe("tie bands: new-code-generation (Vibe Code Bench) and terminal-cli (Terminal-Bench 4.0)", () => {
+describe("tie bands: new-code-generation (Vibe Code Bench v1.1.1) and terminal-cli (Terminal-Bench 4.1)", () => {
   const vcb = (name: string, score: number, stderr: number | undefined, price: number) =>
     makeModel({
       name,
       inputPricePerM: price,
-      benchmarks: [bench("vibe-code-bench", score, { harness: "openhands", ...(stderr === undefined ? {} : { stderr }) })],
+      benchmarks: [bench("vibe-code-bench-1-1-1", score, { harness: "openhands", ...(stderr === undefined ? {} : { stderr }) })],
     });
   const tb4 = (name: string, score: number, stderr: number | undefined, price: number) =>
     makeModel({
       name,
       inputPricePerM: price,
-      benchmarks: [bench("terminal-bench-4-0", score, { harness: "mini-swe-agent", ...(stderr === undefined ? {} : { stderr }) })],
+      benchmarks: [bench("terminal-bench-4-1", score, { harness: "mini-swe-agent", ...(stderr === undefined ? {} : { stderr }) })],
     });
   const bands = (r: { ranked: { band?: number; model: RoutableModel }[] }) => r.ranked.map((x) => `${x.band}:${x.model.name}`);
 
@@ -446,7 +446,7 @@ describe("tie bands: new-code-generation (Vibe Code Bench) and terminal-cli (Ter
   });
 
   test("only the evaluator's harness counts: off-harness rows are excluded (terminal-cli) or unscored (new-code-generation)", () => {
-    const off = makeModel({ name: "Off", benchmarks: [bench("terminal-bench-4-0", 0.7, { harness: "terminus-2" })] });
+    const off = makeModel({ name: "Off", benchmarks: [bench("terminal-bench-4-1", 0.7, { harness: "terminus-2" })] });
     const r = rankTerminalCli([off]);
     assert.equal(r.ranked.length, 0);
     assert.match(r.excluded[0]!.reason, /not comparable/);
@@ -502,8 +502,8 @@ describe("rankModelsForCategory", () => {
       name: "All-rounder",
       benchmarks: [
         bench("swe-bench-pro", 0.6),
-        bench("vibe-code-bench", 0.6, { harness: "openhands" }),
-        bench("terminal-bench-4-0", 0.6, { harness: "mini-swe-agent" }),
+        bench("vibe-code-bench-1-1-1", 0.6, { harness: "openhands" }),
+        bench("terminal-bench-4-1", 0.6, { harness: "mini-swe-agent" }),
         bench("bigcodebench", 0.6, { variant: "hard" }),
       ],
       capability: new Map([
