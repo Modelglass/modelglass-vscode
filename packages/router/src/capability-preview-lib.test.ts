@@ -33,7 +33,7 @@ function makeModel(overrides: Partial<RoutableModel> & { name: string; provider:
 
 function bench(benchmark: string, score: number) {
   // ADR-0027: the two banded categories read only their Vals AI harness rows.
-  const harness = benchmark === "vibe-code-bench" ? "openhands" : benchmark === "terminal-bench-4-0" ? "mini-swe-agent" : undefined;
+  const harness = benchmark === "vibe-code-bench-1-1-1" ? "openhands" : benchmark === "terminal-bench-4-1" ? "mini-swe-agent" : undefined;
   return { benchmark, score, ...(harness ? { harness } : {}), source: { url: "https://example.test", type: "vendor" } };
 }
 
@@ -82,8 +82,8 @@ describe("previewProviderCapabilities", () => {
       provider: "openai",
       benchmarks: [
         bench("swe-bench-pro", 0.9),
-        bench("vibe-code-bench", 0.8),
-        bench("terminal-bench-4-0", 0.7),
+        bench("vibe-code-bench-1-1-1", 0.8),
+        bench("terminal-bench-4-1", 0.7),
         bench("bigcodebench", 0.6),
       ],
       capability: new Map([
@@ -230,8 +230,8 @@ describe("summarizeCombinedCapabilityPreview", () => {
       provider: "openai",
       benchmarks: [
         bench("swe-bench-pro", 0.9),
-        bench("vibe-code-bench", 0.8),
-        bench("terminal-bench-4-0", 0.7),
+        bench("vibe-code-bench-1-1-1", 0.8),
+        bench("terminal-bench-4-1", 0.7),
         bench("bigcodebench", 0.6),
       ],
       capability: new Map([
@@ -280,8 +280,8 @@ describe("shortCoverageLabel", () => {
       provider: "openai",
       benchmarks: [
         bench("swe-bench-pro", 0.7),
-        bench("vibe-code-bench", 0.7),
-        bench("terminal-bench-4-0", 0.7),
+        bench("vibe-code-bench-1-1-1", 0.7),
+        bench("terminal-bench-4-1", 0.7),
         bench("bigcodebench", 0.7),
       ],
       capability: new Map([

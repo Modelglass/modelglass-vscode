@@ -95,15 +95,15 @@ Executes a task against your own configured provider key(s) — a fully
 client-side, BYOK router with no Modelglass proxy in the request path. Ranks
 your configured provider's models against Modelglass's live
 benchmark/capability feed (SWE-bench Pro/Verified, Vals AI's Vibe Code Bench
-and Terminal-Bench 4.0, or BigCodeBench, depending on category — with a
+v1.1.1 and Terminal-Bench 4.1, or BigCodeBench, depending on category — with a
 qualitative capability-rating fallback for categories no benchmark covers
 well) and **calls the cheapest model that still clears a quality bar**, using
 your own key — not simply the highest-scoring one regardless of price,
 matching this command's own name. Supports OpenAI, Anthropic, DeepSeek, xAI,
 Mistral, Groq, Together AI, and OpenRouter.
 
-New code generation (Vibe Code Bench) and terminal / CLI work (Terminal-Bench
-4.0) rank in **tie bands**, the same rule as Modelglass's own route_task:
+New code generation (Vibe Code Bench v1.1.1) and terminal / CLI work
+(Terminal-Bench 4.1) rank in **tie bands**, the same rule as Modelglass's own route_task:
 models within measurement error of the band's top model, and within 3 points
 of it, count as tied, and the cheapest goes first. The other benchmark-scored
 categories each have their own default bar (calibrated to that benchmark's
