@@ -1,6 +1,12 @@
 # Changelog
 
-## Unreleased
+## 0.8.0 (DRAFT, date set on release)
+
+**A missing price shows as unknown, not $0.00 (SCO-920).** When the
+recommended model's input or output token price isn't listed, Route Task's
+cost estimate used to count that part as free and could read "est. $0.00".
+It now reads "est. price unknown". Uses router-examples' `estimateCost()`
+change (#37).
 
 **New code generation and terminal tasks move to Vals AI's new board versions.**
 Vals AI archived Vibe Code Bench v1.1 and Terminal-Bench 4.0 in December 2026.
