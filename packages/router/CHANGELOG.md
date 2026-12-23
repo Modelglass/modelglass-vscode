@@ -1,6 +1,6 @@
 # Changelog
 
-## 0.8.0 (DRAFT, date set on release)
+## 0.8.0 (2026-12-23)
 
 **A missing price shows as unknown, not $0.00 (SCO-920).** When the
 recommended model's input or output token price isn't listed, Route Task's
