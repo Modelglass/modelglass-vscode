@@ -21,3 +21,6 @@ tsconfig.json
 .modelglass/**
 tests/**
 .DS_Store
+
+# SCO-915 follow-up: the vscode stub and mock API used by npm test only.
+test-support/**

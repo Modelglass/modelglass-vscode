@@ -6,6 +6,7 @@ export {
   promptForKey,
   clearApiKey,
   peekApiKey,
-  recoverFromRejectedKey,
+  handleRejectedKeyError,
 } from "./auth.js";
 export { isKeyRejectedError, checkStoredKey } from "./key-check.js";
+export { createKeyLifecycle, isPaidKey, keyTier } from "./key-lifecycle.js";

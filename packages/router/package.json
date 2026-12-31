@@ -99,7 +99,7 @@
     "build": "node esbuild.js",
     "watch": "node esbuild.js --watch",
     "typecheck": "tsc --noEmit",
-    "test": "node --import tsx/esm --test src/*.test.ts",
+    "test": "node --import tsx/esm --import ./test-support/register.mjs --test src/*.test.ts",
     "package": "npm run build && vsce package --no-dependencies",
     "publish": "vsce publish --no-dependencies",
     "vscode:prepublish": "npm run build"

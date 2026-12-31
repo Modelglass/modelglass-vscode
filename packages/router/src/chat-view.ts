@@ -1,5 +1,5 @@
 import * as vscode from "vscode";
-import { ensureApiKey, isKeyRejectedError, output, recoverFromRejectedKey } from "@modelglass/vscode-shared";
+import { ensureApiKey, output, handleRejectedKeyError } from "@modelglass/vscode-shared";
 import { getConfiguredProviders } from "./provider-keys-lib.js";
 import { checkProAccess, isFreeTierExcluded, isGateSatisfied, proGatedValue, selectProvidersForRun } from "./pro-gate-lib.js";
 import { loadRoutingRules } from "./routing-rules.js";
@@ -116,8 +116,8 @@ export class ModelglassChatViewProvider implements vscode.WebviewViewProvider {
         output.appendLine(`[chat-view] ${message}`),
       );
     } catch (e) {
-      // A revoked or replaced key: offer a new one too (SCO-915 follow-up).
-      if (isKeyRejectedError(e)) void recoverFromRejectedKey(this.context);
+      // A 401 that /v1/keys/validate confirms: also offer a new key (SCO-915 follow-up).
+      void handleRejectedKeyError(this.context, e);
       webview.postMessage({
         type: "chatResponse",
         kind: "error",

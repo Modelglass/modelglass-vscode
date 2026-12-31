@@ -10,7 +10,8 @@
   "exports": {
     ".": "./src/index.ts",
     "./config.js": "./src/config.js",
-    "./key-check.js": "./src/key-check.js"
+    "./key-check.js": "./src/key-check.js",
+    "./key-lifecycle.js": "./src/key-lifecycle.js"
   },
   "scripts": {
     "typecheck": "tsc --noEmit"

@@ -1,5 +1,5 @@
 import * as vscode from "vscode";
-import { ensureApiKey, isKeyRejectedError, output, recoverFromRejectedKey } from "@modelglass/vscode-shared";
+import { ensureApiKey, output, handleRejectedKeyError } from "@modelglass/vscode-shared";
 import {
   type ModelEntry,
   type KeyRecord,
@@ -353,8 +353,8 @@ export async function switchCheck(context: vscode.ExtensionContext): Promise<voi
       () => Promise.all([fetchTier(apiKey), fetchAllModels(apiKey)]),
     );
   } catch (e) {
-    // A revoked or replaced key: say so and offer a new one (SCO-915 follow-up).
-    if (isKeyRejectedError(e)) { void recoverFromRejectedKey(context); return; }
+    // A 401 that /v1/keys/validate confirms: say so and offer a new key (SCO-915 follow-up).
+    if (await handleRejectedKeyError(context, e)) return;
     vscode.window.showErrorMessage(
       `Modelglass: couldn't fetch the model feed (${e instanceof Error ? e.message : String(e)}).`,
     );

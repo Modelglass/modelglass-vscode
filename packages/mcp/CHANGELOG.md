@@ -6,10 +6,15 @@
 If your stored Modelglass key stops working (revoked or replaced), the
 extension used to fail every command with "Modelglass API 401" until you
 found "Set API Key -> Clear the stored key". It now checks the stored key
-once per session (POST /v1/keys/validate; if that can't be reached, it keeps
-the key) and, when the key is rejected, clears it and shows "your API key no
-longer works", with **Get a new free key**, **Enter key manually** and
-**Open signup page**. A 401 in the middle of a session gets the same message.
+once per session with POST /v1/keys/validate. A key is only treated as
+rejected when that check says so: a 401 from another call, a timeout, a 429
+or a 5xx keeps the key.
+- A rejected **free** key is cleared, with **Get a new free key**,
+  **Enter key manually** and **Open signup page**.
+- A rejected **Starter or Pro** key is kept, and you're asked for your
+  current key first (**Enter key manually**, **Open account page**). The
+  extension never swaps a paid key for a free one on its own.
+- If the free-key limit has been reached, the API's own message is shown.
 
 ## 0.1.1 — 2026-08-14
 
