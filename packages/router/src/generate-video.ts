@@ -2,7 +2,7 @@ import * as vscode from "vscode";
 import { readFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { extname } from "node:path";
-import { ensureApiKey, output } from "@modelglass/vscode-shared";
+import { ensureApiKey, isKeyRejectedError, output, recoverFromRejectedKey } from "@modelglass/vscode-shared";
 import { checkProAccess, isFreeTierExcluded } from "./pro-gate-lib.js";
 import { getMediaProviderKey, setMediaProviderKey } from "./media-provider-keys-lib.js";
 import { fetchMediaModels, normaliseMediaOfferings, rankMediaModelsByPrice, type RoutableMediaModel } from "./media-routing-lib.js";
@@ -126,6 +126,8 @@ export async function generateVideo(context: vscode.ExtensionContext): Promise<v
   try {
     allModels = (await fetchMediaModels(modelglassApiKey, "video")).flatMap(normaliseMediaOfferings);
   } catch (e) {
+    // A revoked or replaced key: say so and offer a new one (SCO-915 follow-up).
+    if (isKeyRejectedError(e)) { void recoverFromRejectedKey(context); return; }
     vscode.window.showErrorMessage(`Modelglass: couldn't fetch video model data (${e instanceof Error ? e.message : String(e)}).`);
     return;
   }

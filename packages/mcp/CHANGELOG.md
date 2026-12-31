@@ -1,5 +1,16 @@
 # Changelog
 
+## Unreleased
+
+**A revoked API key now says so and offers a new one (SCO-915 follow-up).**
+If your stored Modelglass key stops working (revoked or replaced), the
+extension used to fail every command with "Modelglass API 401" until you
+found "Set API Key -> Clear the stored key". It now checks the stored key
+once per session (POST /v1/keys/validate; if that can't be reached, it keeps
+the key) and, when the key is rejected, clears it and shows "your API key no
+longer works", with **Get a new free key**, **Enter key manually** and
+**Open signup page**. A 401 in the middle of a session gets the same message.
+
 ## 0.1.1 — 2026-08-14
 
 Docs only, no functional change. The README screenshot didn't render on

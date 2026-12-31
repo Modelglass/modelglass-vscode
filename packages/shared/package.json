@@ -9,7 +9,8 @@
   "types": "./src/index.ts",
   "exports": {
     ".": "./src/index.ts",
-    "./config.js": "./src/config.js"
+    "./config.js": "./src/config.js",
+    "./key-check.js": "./src/key-check.js"
   },
   "scripts": {
     "typecheck": "tsc --noEmit"

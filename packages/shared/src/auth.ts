@@ -1,5 +1,6 @@
 import * as vscode from "vscode";
 import { MODELGLASS_API } from "./config.js";
+import { checkStoredKey } from "./key-check.js";
 
 /**
  * Replaces the upstream CLI's requireApiKey() (SCO-211) — that function reads
@@ -116,7 +117,19 @@ export async function ensureApiKey(
   context: vscode.ExtensionContext,
 ): Promise<string | undefined> {
   const existing = await context.secrets.get(SECRET_KEY);
-  if (existing) return existing;
+  if (existing) {
+    // SCO-915 follow-up: check a stored key once per session, so a revoked
+    // key gets a clear message and a new one instead of failing every call
+    // with a bare 401. Fails open (see checkStoredKey).
+    if (checkedKey === existing) return existing;
+    const status = await checkStoredKey(existing);
+    if (status !== "invalid") {
+      if (status === "valid") checkedKey = existing;
+      return existing;
+    }
+    output.appendLine("[auth] the stored Modelglass API key is no longer valid (revoked or replaced).");
+    return recoverFromRejectedKey(context);
+  }
 
   const result = await callProvision();
   if (result.ok) {
@@ -160,6 +173,45 @@ export async function ensureApiKey(
   return undefined;
 }
 
+/** The stored key that /v1/keys/validate confirmed this session, if any. */
+let checkedKey: string | undefined;
+
+/** One recovery prompt at a time: concurrent failures share it. */
+let recovery: Promise<string | undefined> | undefined;
+
+/**
+ * Called when the API rejects the stored key: at the session check above, or
+ * when a call fails with a 401 mid-session (`isKeyRejectedError`). Clears the
+ * stored key, says why, and offers a new free key in one click. Returns the
+ * new key, or undefined if the user dismisses the message.
+ */
+export function recoverFromRejectedKey(context: vscode.ExtensionContext): Promise<string | undefined> {
+  recovery ??= (async () => {
+    try {
+      await context.secrets.delete(SECRET_KEY);
+      checkedKey = undefined;
+      const choice = await vscode.window.showWarningMessage(
+        "Modelglass: your API key no longer works. It may have been revoked or replaced. " +
+          "Get a new free key to keep going.",
+        "Get a new free key",
+        "Enter key manually",
+        "Open signup page",
+      );
+      if (choice === "Get a new free key") {
+        const key = await ensureApiKey(context);
+        if (key) vscode.window.showInformationMessage("Modelglass: new free API key saved. Run the command again.");
+        return key;
+      }
+      if (choice === "Enter key manually") return promptForKey(context);
+      if (choice === "Open signup page") vscode.env.openExternal(vscode.Uri.parse(SIGNUP_URL));
+      return undefined;
+    } finally {
+      recovery = undefined;
+    }
+  })();
+  return recovery;
+}
+
 /** Manual entry/reset path — bound to the modelglass.setApiKey command. */
 export async function promptForKey(
   context: vscode.ExtensionContext,
@@ -173,12 +225,14 @@ export async function promptForKey(
   });
   if (!key) return undefined;
   await context.secrets.store(SECRET_KEY, key.trim());
+  checkedKey = undefined;
   vscode.window.showInformationMessage("Modelglass: API key saved.");
   return key.trim();
 }
 
 export async function clearApiKey(context: vscode.ExtensionContext): Promise<void> {
   await context.secrets.delete(SECRET_KEY);
+  checkedKey = undefined;
 }
 
 /**

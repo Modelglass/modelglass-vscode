@@ -1,5 +1,5 @@
 import * as vscode from "vscode";
-import { ensureApiKey, output } from "@modelglass/vscode-shared";
+import { ensureApiKey, isKeyRejectedError, output, recoverFromRejectedKey } from "@modelglass/vscode-shared";
 import type { LeafTaskCategory, RoutableModel } from "./routing-engine.js";
 import { promptAndSetProviderKey } from "./provider-keys.js";
 import { getConfiguredProviders } from "./provider-keys-lib.js";
@@ -171,6 +171,8 @@ export async function runTask(context: vscode.ExtensionContext): Promise<void> {
             output.appendLine(`[run-task] ${message}`),
           ));
       } catch (e) {
+        // A revoked or replaced key: say so and offer a new one (SCO-915 follow-up).
+        if (isKeyRejectedError(e)) { void recoverFromRejectedKey(context); return; }
         vscode.window.showErrorMessage(
           `Modelglass: couldn't fetch model data (${e instanceof Error ? e.message : String(e)}).`,
         );

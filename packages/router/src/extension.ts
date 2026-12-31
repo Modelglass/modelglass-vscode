@@ -1,5 +1,5 @@
 import * as vscode from "vscode";
-import { clearApiKey, ensureApiKey, promptForKey } from "@modelglass/vscode-shared";
+import { clearApiKey, ensureApiKey, isKeyRejectedError, promptForKey, recoverFromRejectedKey } from "@modelglass/vscode-shared";
 import { fetchLLMModels } from "./lib.js";
 import { promptForSubtask } from "./task.js";
 import { showRecommendation } from "./recommend.js";
@@ -37,6 +37,8 @@ export function activate(context: vscode.ExtensionContext): void {
             const models = await fetchLLMModels(apiKey);
             await showRecommendation(subtask, models);
           } catch (e) {
+            // A revoked or replaced key: say so and offer a new one (SCO-915 follow-up).
+            if (isKeyRejectedError(e)) { void recoverFromRejectedKey(context); return; }
             vscode.window.showErrorMessage(
               `Modelglass: couldn't fetch model data (${e instanceof Error ? e.message : String(e)}).`,
             );
