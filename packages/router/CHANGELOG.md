@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 0.8.1 (2027-01-02)
 
 **A revoked API key now says so and offers a new one (SCO-915 follow-up).**
 If your stored Modelglass key stops working (revoked or replaced), the
