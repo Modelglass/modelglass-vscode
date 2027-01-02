@@ -1,5 +1,5 @@
 import * as vscode from "vscode";
-import { ensureApiKey, output, peekApiKey } from "@modelglass/vscode-shared";
+import { ensureApiKey, output, peekApiKey, handleRejectedKeyError } from "@modelglass/vscode-shared";
 import { getConfiguredProviders } from "./provider-keys-lib.js";
 import { checkProAccess, isGateSatisfied, proGatedValue, selectProvidersForRun } from "./pro-gate-lib.js";
 import { loadRoutingRules } from "./routing-rules.js";
@@ -181,6 +181,8 @@ export class ModelglassChatProvider implements vscode.LanguageModelChatProvider 
         output.appendLine(`[lm-provider] ${message}`),
       );
     } catch (e) {
+      // A 401 that /v1/keys/validate confirms: also offer a new key (SCO-915 follow-up).
+      void handleRejectedKeyError(this.context, e);
       progress.report(
         new vscode.LanguageModelTextPart(
           `Modelglass: couldn't fetch model data (${e instanceof Error ? e.message : String(e)}).`,

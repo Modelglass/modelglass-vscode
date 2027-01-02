@@ -2,7 +2,7 @@
   "name": "cost-aware-router",
   "displayName": "Modelglass Cost-Aware Router",
   "description": "Route dev tasks to the cheapest capable LLM, and generate video (Runway) and audio (ElevenLabs) — all directly against your own provider keys (BYOK), no proxy — using the live Modelglass pricing feed.",
-  "version": "0.8.0",
+  "version": "0.8.1",
   "publisher": "modelglass",
   "license": "MIT",
   "type": "module",
@@ -99,7 +99,7 @@
     "build": "node esbuild.js",
     "watch": "node esbuild.js --watch",
     "typecheck": "tsc --noEmit",
-    "test": "node --import tsx/esm --test src/*.test.ts",
+    "test": "node --import tsx/esm --import ./test-support/register.mjs --test src/*.test.ts",
     "package": "npm run build && vsce package --no-dependencies",
     "publish": "vsce publish --no-dependencies",
     "vscode:prepublish": "npm run build"
